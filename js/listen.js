@@ -25,11 +25,11 @@ r.onerror=e=>{const w={'not-allowed':'Allow the microphone for this app, then ta
 r.onend=()=>{cap.rec=null;cap.live='';showCap();if(cap.on&&mode=='listen'&&!document.hidden){cap.fails++;cap.rt=setTimeout(()=>{if(cap.on&&mode=='listen')listen(true)},Math.min(5000,200*cap.fails))}else bar()};
 try{r.start()}catch(e){cap.rec=null}bar()}
 function heard(raw){const l={raw:raw.trim(),t:neat(raw)};cap.lines.push(l);if(cap.lines.length>80)cap.lines.shift();tidy(l)}
-/* optional: Claude adds punctuation and fixes grammar and misheard words, using the last few captions as context */
+/* optional: Claude Haiku (fast and low-cost) adds punctuation and fixes grammar and misheard words, using the last few captions as context */
 const TIDY='You tidy live speech-to-text captions for a hospital patient who is hard of hearing and reads them on a tablet. Family, nurses and doctors are speaking to him. Rewrite only the new caption: add punctuation and capital letters, fix the grammar, and fix words the speech recogniser clearly misheard, using the earlier captions as context. Keep the speaker\'s meaning, words and tone. Do not add, answer, explain, summarise or soften anything. Keep medical words and names unless they were clearly misheard. If the caption is already right, return it unchanged. Reply with the corrected caption only.';
 async function claudeTidy(raw,before){const k=(S.ckey||'').trim();if(!k)throw new Error('no key');
-const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
-body:JSON.stringify({model:'claude-opus-5-5',max_tokens:2000,output_config:{effort:'low'},fallbacks:'default',system:TIDY,messages:[{role:'user',content:`Earlier captions:\n${before||'(none)'}\n\nNew caption:\n${raw}`}]})});
+const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
+body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:2000,output_config:{effort:'low'},system:TIDY,messages:[{role:'user',content:`Earlier captions:\n${before||'(none)'}\n\nNew caption:\n${raw}`}]})});
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status==401||r.status==403?'The Claude key was not accepted.':r.status==429?'Claude is busy or the spending limit was reached.':'Claude could not be reached.');
 if(j.stop_reason!='end_turn')return '';const t=(j.content||[]).filter(b=>b.type=='text').map(b=>b.text).join('').trim();return t&&t.length<=raw.length*2+40?t:''}
 async function tidy(l){if(!(S.ckey||'').trim()||navigator.onLine===false)return;const i=cap.lines.indexOf(l),before=cap.lines.slice(Math.max(0,i-6),i).map(x=>x.t).join('\n');
