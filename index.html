@@ -15,6 +15,8 @@
 <symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" x2="9.01" y1="9" y2="9" /><line x1="15" x2="15.01" y1="9" y2="9" /></symbol>
 <symbol id="circle-question-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></symbol>
 <symbol id="message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></symbol>
+<symbol id="mic-off" viewBox="0 0 24 24"><path d="M12 19v3" /><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /><path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /><path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /><path d="m2 2 20 20" /><path d="M9 9v3a3 3 0 0 0 5.12 2.12" /></symbol>
 <symbol id="keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
 <symbol id="wind" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /><path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></symbol>
 <symbol id="air-vent" viewBox="0 0 24 24"><path d="M18 17.5a2.5 2.5 0 1 1-4 2.03V12" /><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 8h12" /><path d="M6.6 15.572A2 2 0 1 0 10 17v-5" /></symbol>
@@ -65,12 +67,13 @@
 </svg>
 <div id="app">
 <header>
-<button data-a="mode:talk" id="mTalk">Talk</button><button data-a="mode:hands" id="mHands">Hands</button>
+<button data-a="mode:talk" id="mTalk">Talk</button><button data-a="mode:listen" id="mListen">Listen</button><button data-a="mode:hands" id="mHands">Hands</button>
 <button data-a="help" id="help"><svg class="i"><use href="#bell-ring"/></svg>Help</button>
 <button id="settings" aria-label="Set up"><svg class="i"><use href="#settings-i"/></svg><span>Set up</span></button>
 </header>
 <div id="bar"><button data-a="back" id="back"><svg class="i"><use href="#arrow-left"/></svg>Back</button><button data-a="home" id="homeB"><svg class="i"><use href="#house"/></svg>Home</button>
 <p id="msg" aria-live="polite"></p>
+<button data-a="mic" id="micB" hidden><svg class="i"><use href="#mic-off"/></svg><span>Pause</span></button><button data-a="typ" id="typB" hidden><svg class="i"><use href="#keyboard"/></svg><span>Type</span></button>
 <button data-a="keep" id="keep" hidden><svg class="i"><use href="#bookmark-plus"/></svg><span>Add to My words</span></button>
 <button data-a="again" id="again"><svg class="i"><use href="#volume-2"/></svg>Say again</button><div id="clock" hidden><span>This lap<b id="lapNow">0.0</b></span><span>Fastest<b id="lapBest">–</b></span></div></div>
 <main id="stage"></main>
@@ -92,6 +95,13 @@
 </div>
 <label>My words, one on each line<textarea id="words"></textarea><small>Add names, places, jokes and anything said at home. The spelling board suggests these too.</small></label>
 <div><button type="button" id="forget">Forget learned sentences</button><br><small>The spelling board remembers what has been said, on this device only.</small></div>
+<h3>Listening</h3>
+<div class="two">
+<label>Caption size<select id="capz"><option value="400">As large as fits</option><option value="120">Very large</option><option value="72">Large</option></select><small>The newest words fill the screen. Long sentences shrink to fit.</small></label>
+<label>Caption colours<select id="capc"><option value="bw">Black on white</option><option value="wb">White on black</option><option value="yb">Yellow on black</option></select></label>
+</div>
+<label>Claude key, to tidy the captions (optional)<input id="ckey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><small>Without a key, the tablet adds capital letters and a full stop. With a key, each caption is sent to Anthropic's Claude, which adds punctuation and fixes grammar and misheard words. Create a key at console.anthropic.com and set a monthly spending limit there. The key stays on this tablet and is left out of the backup code.</small></label>
+<div><button type="button" id="ktest">Test the key</button><p id="kst" role="status"></p></div>
 <h3>Hands</h3>
 <p>Ask the physiotherapist or occupational therapist which exercises suit today. Stop if there is pain, tiredness or breathlessness.</p>
 <div class="two">
@@ -123,5 +133,6 @@
 <script src="js/paint.js"></script>
 <script src="js/menus.js"></script>
 <script src="js/golf.js"></script>
+<script src="js/listen.js"></script>
 <script src="js/setup.js"></script>
 </body></html>
