@@ -89,7 +89,8 @@
 <label>A button responds<select id="hold"><option value="0">When the finger lifts</option><option value="500">After holding half a second</option><option value="1000">After holding one second</option></select><small>Holding helps if the hand brushes buttons by accident.</small></label>
 <label><span>Time on each choice: <output id="spdO"></output> seconds</span><input type="range" id="spd" min="1" max="6" step="0.5"><small>Used with one tap anywhere.</small></label>
 <label>Read each choice aloud as it lights up<select id="aud"><option value="">No</option><option value="1">Yes</option></select></label>
-<label>Voice<select id="voice"></select></label>
+<label>Voice<select id="vg"><option value="m">Man</option><option value="f">Woman</option></select></label>
+<label>Which voice<select id="voice"></select><small>Voices this tablet has. Best match picks one for you.</small></label>
 <div><button type="button" id="vtest">Test the voice</button><p id="vst" role="status"></p></div>
 <label><span>Speaking speed: <output id="rateO"></output></span><input type="range" id="rate" min="0.6" max="1.2" step="0.1"></label>
 </div>
@@ -113,6 +114,7 @@
 <h3>Repeats in the last 7 days</h3>
 <div style="overflow-x:auto"><table><thead><tr><th>Day</th><th>Lilies</th><th>Sun</th><th>Boat</th><th>Flower</th><th>Laps</th><th>Rings</th><th>Holes</th><th>Paint</th></tr></thead><tbody id="log"></tbody></table></div>
 <p id="prog"></p><small>Saved on this device only.</small>
+<div><button type="button" id="reset">Reset game scores</button><br><small>Starts racing, flying and golf again from the beginning: points, trophies, cars, planes and balls won, levels, best scores and fastest laps. The repeats table above and the paintings stay.</small></div>
 <h3>Using it without Wi-Fi</h3>
 <p id="off" role="status"></p>
 <h3>Move to another tablet</h3>
