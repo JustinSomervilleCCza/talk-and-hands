@@ -20,11 +20,18 @@ function listen(on){cap.on=on;clearTimeout(cap.rt);
 if(!on){if(cap.rec){cap.rec.onend=null;try{cap.rec.abort()}catch(e){}cap.rec=null}cap.live='';showCap();return bar()}
 if(!SR){cap.on=false;cap.why='This browser cannot listen. Use Chrome on Android or Safari on iPad, or tap Type.';return bar()}
 if(cap.rec)return;const r=new SR();cap.rec=r;r.continuous=true;r.interimResults=true;r.lang=/^en/i.test(navigator.language||'')?navigator.language:'en-US';
-r.onresult=e=>{const echo=performance.now()<spoken;let live='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript;if(!x.isFinal)live+=t;else if(t.trim()&&!echo)heard(t)}cap.live=echo?'':live;cap.fails=0;if(cap.why){cap.why='';bar()}showCap()};
+r.onresult=e=>{const echo=performance.now()<spoken;let live='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript;if(!x.isFinal)live+=t;else if(t.trim()&&!echo)heard(t,r)}cap.live=echo?'':live;cap.fails=0;if(cap.why){cap.why='';bar()}showCap()};
 r.onerror=e=>{const w={'not-allowed':'Allow the microphone for this app, then tap Listen.','service-not-allowed':'Allow the microphone for this app, then tap Listen.',network:'Listening needs Wi-Fi. Tap Type to write instead.','audio-capture':'No microphone found. Tap Type to write instead.'}[e.error];if(w){cap.why=w;if(e.error!='network'){cap.on=false;cap.paused=true}}bar()};
 r.onend=()=>{cap.rec=null;cap.live='';showCap();if(cap.on&&mode=='listen'&&!document.hidden){cap.fails++;cap.rt=setTimeout(()=>{if(cap.on&&mode=='listen')listen(true)},Math.min(5000,200*cap.fails))}else bar()};
 try{r.start()}catch(e){cap.rec=null}bar()}
-function heard(raw){const l={raw:raw.trim(),t:neat(raw)};cap.lines.push(l);if(cap.lines.length>80)cap.lines.shift();tidy(l)}
+/* Some tablets (Chrome on Android especially) send a sentence again and again as it grows, each time as finished:
+   "how are you", then "how are you today". Words that repeat the caption before them only update it, so each sentence shows once. */
+const capKey=x=>x.toLowerCase().replace(/[^\p{L}\p{N}']/gu,''),capBegins=(a,b)=>b.length<=a.length&&b.every((w,i)=>a[i]===w);
+function heard(raw,src){const T=raw.trim().split(/\s+/).filter(capKey),k=T.map(capKey),last=cap.lines[cap.lines.length-1],now=performance.now();if(!T.length)return;
+if(last&&last.src===src&&last.full){if(capBegins(last.full,k))return;if(capBegins(k,last.full)){if(now-last.at<8000){last.full=k;last.at=now;last.raw=T.slice(last.pre).join(' ');last.t=neat(last.raw);showCap();return tidy(last)}
+return addCap({raw:T.slice(last.full.length).join(' '),src,full:k,pre:last.full.length,at:now})}}
+addCap({raw:T.join(' '),src,full:k,pre:0,at:now})}
+function addCap(l){l.t=neat(l.raw);cap.lines.push(l);if(cap.lines.length>80)cap.lines.shift();tidy(l)}
 /* optional: Claude Haiku (fast and low-cost) adds punctuation and fixes grammar and misheard words, using the last few captions as context */
 const TIDY='You tidy live speech-to-text captions for a hospital patient who is hard of hearing and reads them on a tablet. Family, nurses and doctors are speaking to him. Rewrite only the new caption: add punctuation and capital letters, fix the grammar, and fix words the speech recogniser clearly misheard, using the earlier captions as context. Keep the speaker\'s meaning, words and tone. Do not add, answer, explain, summarise or soften anything. Keep medical words and names unless they were clearly misheard. If the caption is already right, return it unchanged. Reply with the corrected caption only.';
 async function claudeTidy(raw,before){const k=(S.ckey||'').trim();if(!k)throw new Error('no key');
@@ -33,7 +40,7 @@ body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:2000,output_config:{eff
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status==401||r.status==403?'The Claude key was not accepted.':r.status==429?'Claude is busy or the spending limit was reached.':'Claude could not be reached.');
 if(j.stop_reason!='end_turn')return '';const t=(j.content||[]).filter(b=>b.type=='text').map(b=>b.text).join('').trim();return t&&t.length<=raw.length*2+40?t:''}
 async function tidy(l){if(!(S.ckey||'').trim()||navigator.onLine===false)return;const i=cap.lines.indexOf(l),before=cap.lines.slice(Math.max(0,i-6),i).map(x=>x.t).join('\n');
-try{const t=await claudeTidy(l.raw,before);if(t){l.t=t;showCap()}if(cap.ai){cap.ai='';bar()}}catch(e){if(cap.ai!=e.message){cap.ai=e.message;bar()}}}
+const raw=l.raw;try{const t=await claudeTidy(raw,before);if(t&&l.raw==raw){l.t=t;showCap()}if(cap.ai){cap.ai='';bar()}}catch(e){if(cap.ai!=e.message){cap.ai=e.message;bar()}}}
 function reply(i){const s=replies[+i][1];if(cap.rec){cap.rec.onend=null;try{cap.rec.abort()}catch(e){}cap.rec=null}speak(s);cap.said=s;clearTimeout(cap.saidT);cap.saidT=setTimeout(()=>{cap.said='';if(mode=='listen')bar()},6000);bar();
 if(cap.on&&!cap.typing){clearTimeout(cap.rt);cap.rt=setTimeout(()=>{if(cap.on&&mode=='listen')listen(true)},Math.max(300,spoken-performance.now()))}}
 function typeMode(){cap.said='';cap.typing=!cap.typing;if(cap.typing){listen(false);cap.on=false}else{cap.live='';if(!cap.paused)listen(true)}render()}
