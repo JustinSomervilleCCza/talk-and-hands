@@ -26,7 +26,7 @@ if(c=='help')return alarm('I need help, please');
 if(c=='home'){mode='talk';act=null;board='home';page=0;last='';return render()}
 if(c=='reply')return reply(v);if(c=='mic')return micMode();if(c=='typ')return typeMode();
 if(c=='mode'){if(v=='listen'){cap.paused=cap.typing=false;cap.why=''}mode=v;act=null;board='home';page=0;last='';return render()}
-if(c=='back'){if(mode=='hands'){if(act&&act.back&&act.back())return;if(act&&parent[act.k]){act=chooser(parent[act.k]);return render()}act=null}else{board=board=='bad'?'hurt':'home';page=0;last=''}return render()}
+if(c=='back'){if(mode=='hands'){if(act&&act.back&&act.back())return;if(act&&parent[act.k]){act=chooser(parent[act.k]);return render()}act=null}else{board=B[board].up||'home';page=0;last=''}return render()}
 if(c=='again')return speak(mode=='hands'?(act?act.tip:'Choose an exercise'):last);
 if(c=='veh'){const g=G(v);g.v=(g.v+1)%have(v);save();act&&act.do&&act.do(c,v);showcase(v);return speak(garage[v]()[1])}
 if(c=='col'||c=='art'||c=='pick')return act&&act.do&&act.do(c,v);
